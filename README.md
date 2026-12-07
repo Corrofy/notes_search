@@ -2,8 +2,9 @@
 
 `note-search` is a command-line tool for indexing local Markdown notes and
 finding relevant passages with semantic search. It stores note chunks and their
-embeddings in SQLite and uses the `all-MiniLM-L6-v2` sentence-transformer model
-to compare queries with those chunks.
+embeddings in SQLite and uses `fastembed` with the
+`sentence-transformers/all-MiniLM-L6-v2` model to compare queries with those
+chunks.
 
 ## Requirements
 
@@ -40,8 +41,8 @@ notes search "ideas for a weekend project"
 ```
 
 By default, the SQLite database is stored at `~/.note_search/notes.sqlite3`.
-The sentence-transformer model is loaded when embeddings are needed; the first
-run may take longer while the model is made available.
+The `fastembed` model is loaded when embeddings are needed; the first run may
+take longer while the model is made available.
 
 ## Commands
 

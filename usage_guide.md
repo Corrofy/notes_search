@@ -19,8 +19,9 @@ python -m pip install -e .
 ```
 
 Both install the `notes` command. The first indexing or search operation that
-needs embeddings loads the `all-MiniLM-L6-v2` sentence-transformer model, which
-may make the first such operation take longer.
+needs embeddings loads the `fastembed` model
+`sentence-transformers/all-MiniLM-L6-v2`, which may make the first such
+operation take longer.
 
 ## Choose a database
 

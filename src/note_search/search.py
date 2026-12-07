@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Iterable, Protocol
 
 import numpy as np
 
@@ -10,7 +10,7 @@ from .db import get_chunks
 
 
 class Encoder(Protocol):
-    def encode(self, sentences: list[str], **kwargs: object) -> object: ...
+    def embed(self, documents: list[str]) -> Iterable[np.ndarray]: ...
 
 
 @dataclass(frozen=True)
@@ -22,9 +22,9 @@ class SearchResult:
 
 
 def _load_encoder() -> Encoder:
-    from sentence_transformers import SentenceTransformer
+    from fastembed import TextEmbedding
 
-    return SentenceTransformer("all-MiniLM-L6-v2")
+    return TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
 def search_notes(
@@ -47,10 +47,7 @@ def search_notes(
         return []
 
     encoder = model if model is not None else _load_encoder()
-    encoded = np.asarray(
-        encoder.encode([query], convert_to_numpy=True, show_progress_bar=False),
-        dtype=np.float32,
-    )
+    encoded = np.array(list(encoder.embed([query])), dtype=np.float32)
     if encoded.ndim != 2 or encoded.shape[0] != 1 or encoded.shape[1] == 0:
         raise ValueError("Encoder must return one non-empty query embedding")
     query_vector = encoded[0]

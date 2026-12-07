@@ -5,7 +5,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Iterable, Protocol
 
 import numpy as np
 
@@ -16,7 +16,7 @@ _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 
 
 class Encoder(Protocol):
-    def encode(self, sentences: list[str], **kwargs: object) -> object: ...
+    def embed(self, documents: list[str]) -> Iterable[np.ndarray]: ...
 
 
 @dataclass(frozen=True)
@@ -100,9 +100,9 @@ def chunk_markdown(text: str, max_words: int = 300) -> list[str]:
 
 
 def _load_encoder() -> Encoder:
-    from sentence_transformers import SentenceTransformer
+    from fastembed import TextEmbedding
 
-    return SentenceTransformer("all-MiniLM-L6-v2")
+    return TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
 def index_folder(
@@ -133,10 +133,7 @@ def index_folder(
         if chunks:
             if encoder is None:
                 encoder = _load_encoder()
-            encoded = np.asarray(
-                encoder.encode(chunks, convert_to_numpy=True, show_progress_bar=False),
-                dtype=np.float32,
-            )
+            encoded = np.array(list(encoder.embed(chunks)), dtype=np.float32)
             if encoded.ndim != 2 or encoded.shape[0] != len(chunks):
                 raise ValueError("Encoder must return one embedding per chunk")
             embeddings = [encoded[index] for index in range(len(chunks))]
