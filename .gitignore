@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / build artifacts
+*.egg-info/
+dist/
+build/
+wheels/
+
+# Virtual environments & tool caches
+.venv/
+venv/
+ENV/
+.uv/
+.pytest_cache/
+.ruff_cache/
+
+# Local SQLite index databases & temporary data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+.DS_Store
